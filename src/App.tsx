@@ -421,7 +421,7 @@ export default function App() {
                   <FCHLogo size="sm" showLines />
                   <button 
                     onClick={() => setIsNavbarMenuOpen(false)}
-                    className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-white border border-white/10 transition-colors"
+                    className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-white border border-white/11 transition-colors"
                     aria-label="Close menu"
                   >
                     <X className="w-5 h-5 text-[#E85D04]" />
