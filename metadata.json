@@ -1,0 +1,6 @@
+{
+  "name": "Filter Coffee House",
+  "description": "Ultra-premium, modern, responsive website for FCH – Filter Coffee House, featuring full-screen hero, category tabs, Pinterest-style masonry gallery, and an interactive order cart.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
