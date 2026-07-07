@@ -350,10 +350,10 @@ export default function App() {
       </AnimatePresence>
 
       {/* 3. TRANSPARENT NAVBAR */}
-      <nav className={`fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl z-40 rounded-full transition-all duration-500 ease-out px-6 ${
+      <nav className={`fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl z-40 rounded-full transition-all duration-300 ease-out px-6 ${
         isScrolled 
-          ? 'bg-black/85 backdrop-blur-2xl border border-white/15 shadow-[0_15px_45px_rgba(0,0,0,0.9)] py-2.5' 
-          : 'glass-nav py-3.5'
+          ? 'glass-nav-scrolled py-2.5' 
+          : 'glass-nav-top py-3.5'
       }`}>
         <div className="flex items-center justify-between">
           {/* Logo */}
@@ -534,7 +534,7 @@ export default function App() {
             >
               <FCHLogo size="lg" showLines />
               <p className="text-xs sm:text-sm uppercase tracking-[0.18em] text-[#E85D04] font-black mt-3 text-center lg:text-left">
-                Freshly Brewed, Every Sip Matters
+                ನಮಸ್ಕಾರ  ಬೆಂಗಳೂರು
               </p>
             </motion.div>
 
@@ -822,10 +822,11 @@ export default function App() {
         </div>
       </section>
 
-      {/* Rate Us on Google Section */}
-      <section className="py-16 px-4 md:px-8 bg-[#0B0B0B] relative overflow-hidden border-t border-white/5">
-        {/* Soft floating glow spot */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-[#E85D04]/5 blur-[100px] rounded-full pointer-events-none" />
+      {/* Rate Us on Google Section (Glassy Look with Premium Looping Animations) */}
+      <section className="py-20 px-4 md:px-8 bg-[#0B0B0B] relative overflow-hidden border-t border-white/5">
+        {/* Soft floating glow spots in background */}
+        <div className="absolute top-1/2 left-1/3 w-[350px] h-[350px] bg-[#E85D04]/5 blur-[120px] rounded-full pointer-events-none animate-pulse-glow" style={{ animationDuration: '9s' }} />
+        <div className="absolute top-1/3 right-1/3 w-[250px] h-[250px] bg-[#6F4E37]/10 blur-[100px] rounded-full pointer-events-none animate-pulse-glow" style={{ animationDuration: '11s', animationDelay: '2s' }} />
         
         <div className="max-w-3xl mx-auto relative z-10 text-center">
           <motion.div
@@ -833,53 +834,75 @@ export default function App() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-[2rem] bg-white/[0.02] border border-white/5 p-8 md:p-12 shadow-[0_15px_35px_rgba(0,0,0,0.5)] relative overflow-hidden group"
+            whileHover={{ y: -6, scale: 1.02 }}
+            className="rounded-[2.5rem] glass-card p-8 md:p-14 shadow-[0_25px_60px_rgba(0,0,0,0.85)] relative overflow-hidden group border border-white/10"
           >
-            {/* Subtle premium card hover glow */}
-            <div className="absolute inset-0 bg-[#E85D04]/[0.01] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+            {/* Elegant looping vector glass rings visible through the frosted surface */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[2.5rem] opacity-40">
+              <motion.div 
+                className="absolute -top-1/4 -left-1/4 w-[150%] h-[150%] border border-white/[0.04] rounded-full"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 45, repeat: Infinity, ease: "linear" }}
+              />
+              <motion.div 
+                className="absolute -bottom-1/4 -right-1/4 w-[130%] h-[130%] border border-dashed border-white/[0.03] rounded-full"
+                animate={{ rotate: -360 }}
+                transition={{ duration: 55, repeat: Infinity, ease: "linear" }}
+              />
+            </div>
 
-            {/* ⭐⭐⭐⭐⭐ Five Gold Stars */}
-            <div className="flex justify-center gap-1.5 mb-5">
+            {/* Glossy shine glass reflection sweep loop */}
+            <div className="absolute inset-y-0 left-0 w-[50%] h-full bg-gradient-to-r from-transparent via-white/[0.12] to-transparent pointer-events-none animate-shine-sweep" />
+
+            {/* Subtle premium card hover glow color shift */}
+            <div className="absolute inset-0 bg-[#E85D04]/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+            {/* ⭐⭐⭐⭐⭐ Five Gold Stars with spring wave entrance */}
+            <div className="flex justify-center gap-2 mb-6 relative z-10">
               {[...Array(5)].map((_, i) => (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, scale: 0.5 }}
+                  initial={{ opacity: 0, scale: 0.3 }}
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.1, type: "spring", stiffness: 200 }}
+                  transition={{ delay: i * 0.1, type: "spring", stiffness: 220, damping: 14 }}
+                  whileHover={{ scale: 1.25, rotate: 12 }}
+                  className="cursor-pointer"
                 >
-                  <Star className="w-6 h-6 text-amber-400 fill-amber-400" />
+                  <Star className="w-6 h-6 md:w-7 md:h-7 text-amber-400 fill-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]" />
                 </motion.div>
               ))}
             </div>
 
             {/* Heading */}
-            <h3 className="font-serif text-2xl md:text-3xl font-extrabold text-white mb-3 tracking-wide">
+            <h3 className="font-serif text-2xl md:text-4xl font-extrabold text-white mb-4 tracking-wide relative z-10 leading-tight">
               Love Our Coffee?
             </h3>
 
             {/* Subheading */}
-            <p className="text-sm text-[#BDBDBD] font-light max-w-lg mx-auto mb-8 leading-relaxed">
+            <p className="text-sm md:text-base text-[#D4D4D4] font-light max-w-lg mx-auto mb-10 leading-relaxed relative z-10">
               Your feedback means a lot to us. Please take a moment to rate and review us on Google.
             </p>
 
             {/* Button */}
-            <motion.a
-              href="https://www.google.com/search?sca_esv=fb771978cd7fbbec&sxsrf=APpeQntYO87cMrU_vcEQ9SOsybqEbMBoSw:1783422931391&si=APenkKm7iecQ4G6P-TsbSMFKIQtv3EFIqRAFw-i8uEbk55Z-_y7GZ7WraxvqqmwYtTd-8KsB29nn9HUbpqYMQzQ0HpZi6EAhpoVUnvE_UWsaKx6KFNxHo6SQ6SMfGaR8GnRTde8zDhwUlLTDQv3uaKNiZqZp86AvN5h-oXBI4BV3iR4y-CoNFfU%3D&q=Filter+Coffee+House+-+Kumaraswamy+Layout+Reviews&sa=X&ved=2ahUKEwjV5LySuMCVAxWKbmwGHZV6GWYQ0bkNegQIMhAF&biw=1360&bih=599&dpr=1"
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ 
-                scale: 1.05,
-                boxShadow: "0 10px 25px rgba(232,93,4,0.3)"
-              }}
-              whileTap={{ scale: 0.95 }}
-              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#E85D04] hover:bg-[#ff6d0a] text-white text-xs md:text-sm font-bold uppercase tracking-widest transition-colors duration-300 shadow-lg shadow-[#E85D04]/10 cursor-pointer"
-            >
-              <span>⭐ Rate Us on Google</span>
-            </motion.a>
+            <div className="relative z-10">
+              <motion.a
+                href="https://www.google.com/search?sca_esv=fb771978cd7fbbec&sxsrf=APpeQntYO87cMrU_vcEQ9SOsybqEbMBoSw:1783422931391&si=APenkKm7iecQ4G6P-TsbSMFKIQtv3EFIqRAFw-i8uEbk55Z-_y7GZ7WraxvqqmwYtTd-8KsB29nn9HUbpqYMQzQ0HpZi6EAhpoVUnvE_UWsaKx6KFNxHo6SQ6SMfGaR8GnRTde8zDhwUlLTDQv3uaKNiZqZp86AvN5h-oXBI4BV3iR4y-CoNFfU%3D&q=Filter+Coffee+House+-+Kumaraswamy+Layout+Reviews&sa=X&ved=2ahUKEwjV5LySuMCVAxWKbmwGHZV6GWYQ0bkNegQIMhAF&biw=1360&bih=599&dpr=1"
+                target="_blank"
+                rel="noopener noreferrer"
+                whileHover={{ 
+                  scale: 1.05,
+                  boxShadow: "0 15px 35px rgba(232,93,4,0.45)",
+                }}
+                whileTap={{ scale: 0.95 }}
+                className="inline-flex items-center gap-2.5 px-10 py-4.5 rounded-full bg-[#E85D04] hover:bg-[#ff6d0a] text-white text-xs md:text-sm font-bold uppercase tracking-widest transition-colors duration-300 shadow-xl shadow-[#E85D04]/20 cursor-pointer"
+              >
+                <span>⭐ Rate Us on Google</span>
+              </motion.a>
+            </div>
 
             {/* Small support line */}
-            <p className="text-xs text-[#BDBDBD]/50 mt-6 font-light uppercase tracking-wider">
+            <p className="text-xs text-[#BDBDBD]/50 mt-8 font-light uppercase tracking-widest relative z-10">
               Thank you for supporting Filter Coffee House ❤️
             </p>
           </motion.div>
