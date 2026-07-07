@@ -533,7 +533,7 @@ export default function App() {
               className="mb-6 flex flex-col items-center lg:items-start"
             >
               <FCHLogo size="lg" showLines />
-              <p className="text-xs sm:text-sm uppercase tracking-[0.18em] text-[#E85D04] font-black mt-3 text-center lg:text-left">
+              <p className="text-base sm:text-lg md:text-xl tracking-wide text-[#E85D04] font-black mt-3 text-center lg:text-left">
                 ನಮಸ್ಕಾರ  ಬೆಂಗಳೂರು
               </p>
             </motion.div>
