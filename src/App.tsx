@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { 
   motion, 
-  AnimatePresence 
+  AnimatePresence,
+  useScroll,
+  useTransform
 } from 'motion/react';
 import { 
   Star, 
@@ -89,6 +91,45 @@ export function FCHLogo({
   );
 }
 
+function ImageWithLoader({ 
+  src, 
+  alt, 
+  className = "", 
+  referrerPolicy = "no-referrer" as const,
+  loading = "lazy" as const
+}: { 
+  src: string; 
+  alt: string; 
+  className?: string; 
+  referrerPolicy?: "no-referrer" | "no-referrer-when-downgrade" | "origin" | "origin-when-cross-origin" | "same-origin" | "strict-origin" | "strict-origin-when-cross-origin" | "unsafe-url";
+  loading?: "lazy" | "eager";
+}) {
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  return (
+    <div className="relative w-full h-full overflow-hidden rounded-xl bg-white/[0.02] flex items-center justify-center">
+      {/* Skeleton loader / pulse effect */}
+      {!isLoaded && (
+        <div className="absolute inset-0 bg-white/5 animate-pulse flex items-center justify-center">
+          <div className="text-[#E85D04]/30">
+            <Coffee className="w-8 h-8 animate-spin-slow" />
+          </div>
+        </div>
+      )}
+      <img
+        src={src}
+        alt={alt}
+        loading={loading}
+        referrerPolicy={referrerPolicy}
+        onLoad={() => setIsLoaded(true)}
+        className={`${className} transition-opacity duration-500 ease-out ${
+          isLoaded ? "opacity-100" : "opacity-0"
+        }`}
+      />
+    </div>
+  );
+}
+
 export default function App() {
   // Check if we are in preview mode (development, local, or run.app)
   const isPreviewMode = typeof window !== 'undefined' && (
@@ -127,6 +168,19 @@ export default function App() {
   // Image loading error fallbacks
   const [coffeeImgError, setCoffeeImgError] = useState<boolean>(false);
   const [samosaImgError, setSamosaImgError] = useState<boolean>(false);
+
+  // Scroll & Parallax states/hooks
+  const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 40);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const { scrollY } = useScroll();
+  const heroY = useTransform(scrollY, [0, 600], [0, 80]);
 
   // Preloader progress simulation
   useEffect(() => {
@@ -273,6 +327,13 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {/* 1.1 MAIN PAGE ANIMATION WRAPPER */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: loading ? 0 : 1 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+      >
+
       {/* 2. TOAST NOTIFICATION */}
       <AnimatePresence>
         {toastMessage && (
@@ -289,7 +350,11 @@ export default function App() {
       </AnimatePresence>
 
       {/* 3. TRANSPARENT NAVBAR */}
-      <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl z-40 rounded-full glass-nav px-6 py-3.5">
+      <nav className={`fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl z-40 rounded-full transition-all duration-500 ease-out px-6 ${
+        isScrolled 
+          ? 'bg-black/85 backdrop-blur-2xl border border-white/15 shadow-[0_15px_45px_rgba(0,0,0,0.9)] py-2.5' 
+          : 'glass-nav py-3.5'
+      }`}>
         <div className="flex items-center justify-between">
           {/* Logo */}
           <a href="#" className="flex items-center gap-2 group transition-transform duration-200 active:scale-95">
@@ -315,14 +380,16 @@ export default function App() {
               <span className="text-[10px] uppercase font-bold tracking-widest hidden md:inline-block">Menu</span>
             </button>
 
-            <a 
+            <motion.a 
               href={`https://wa.me/${CAFE_CONFIG.whatsapp}`}
               target="_blank"
               rel="noreferrer"
-              className="px-5 py-2 rounded-full border border-[#E85D04]/30 hover:bg-[#E85D04]/10 text-white text-[10px] font-bold uppercase tracking-widest transition-all hidden sm:inline-block"
+              animate={{ scale: [1, 1.05, 1], boxShadow: ["0 0 0 0px rgba(232,93,4,0)", "0 0 0 6px rgba(232,93,4,0.15)", "0 0 0 0px rgba(232,93,4,0)"] }}
+              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+              className="px-5 py-2 rounded-full border border-[#E85D04]/40 hover:bg-[#E85D04]/10 text-white text-[10px] font-bold uppercase tracking-widest transition-all hidden sm:inline-block hover:border-[#E85D04] cursor-pointer"
             >
               WhatsApp Contact
-            </a>
+            </motion.a>
           </div>
         </div>
       </nav>
@@ -488,20 +555,25 @@ export default function App() {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[60%] w-[320px] h-[320px] md:w-[420px] md:h-[420px] rounded-full border border-dashed border-[#E85D04]/10 animate-spin-slow pointer-events-none" />
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[60%] w-[280px] h-[280px] md:w-[360px] md:h-[360px] rounded-full border border-double border-[#6F4E37]/10 animate-reverse-spin pointer-events-none" />
 
-            {/* Central cup composition */}
+            {/* Central cup composition with parallax y, floating, and slow infinite zooming */}
             <motion.div 
-              className="relative w-[280px] h-[360px] sm:w-[320px] sm:h-[420px] rounded-[2.5rem] overflow-hidden p-2.5 bg-white/5 border border-white/10 shadow-2xl group/hero z-10"
-              animate={{ y: [0, -12, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              style={{ y: heroY }}
+              className="relative w-[280px] h-[360px] sm:w-[320px] sm:h-[420px] z-10"
             >
-              <img 
-                src="https://res.cloudinary.com/gccpyozp/image/upload/f_auto,q_auto/ChatGPT_Image_Jul_7_2026_01_00_26_PM_v9mozu" 
-                alt="FCH Specialty Filter Coffee" 
-                className="w-full h-full object-cover rounded-[2rem]"
-                referrerPolicy="no-referrer"
-              />
-
-
+              <motion.div 
+                className="w-full h-full rounded-[2.5rem] overflow-hidden p-2.5 bg-white/5 border border-white/10 shadow-2xl group/hero"
+                animate={{ y: [0, -12, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <motion.img 
+                  src="https://res.cloudinary.com/gccpyozp/image/upload/f_auto,q_auto/ChatGPT_Image_Jul_7_2026_01_00_26_PM_v9mozu" 
+                  alt="FCH Specialty Filter Coffee" 
+                  className="w-full h-full object-cover rounded-[2rem]"
+                  referrerPolicy="no-referrer"
+                  animate={{ scale: [1, 1.05, 1] }}
+                  transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+                />
+              </motion.div>
             </motion.div>
 
             {/* VIEW MENU Button positioned beautifully downside the cup */}
@@ -510,10 +582,12 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
               className="z-20 relative"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
             >
               <a 
                 href="#menu" 
-                className="inline-block px-10 py-4 rounded-full bg-[#F5E6D3] text-[#0B0B0B] font-bold text-xs uppercase tracking-widest hover:bg-white hover:shadow-[0_0_35px_rgba(245,230,211,0.4)] active:scale-95 transition-all duration-300 shadow-xl"
+                className="inline-block px-10 py-4 rounded-full bg-[#F5E6D3] text-[#0B0B0B] font-bold text-xs uppercase tracking-widest hover:bg-white hover:shadow-[0_0_35px_rgba(245,230,211,0.4)] transition-all duration-300 shadow-xl"
               >
                 VIEW MENU
               </a>
@@ -548,6 +622,12 @@ export default function App() {
         <div className="absolute bottom-[20%] right-[15%] w-[400px] h-[400px] bg-[#6F4E37]/10 blur-[120px] rounded-full pointer-events-none animate-pulse-glow" style={{ animationDelay: '-4s' }} />
 
         <div className="max-w-7xl mx-auto relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 35 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          >
           
           {/* Heading */}
           <div className="mb-8">
@@ -560,22 +640,32 @@ export default function App() {
           {/* Top Category Switcher */}
           <div className="mb-10">
             <div className="flex flex-wrap gap-2 md:gap-2.5">
-              {categories.map((cat) => (
-                <button
-                  key={`top-${cat.key}`}
-                  onClick={() => {
-                    setActiveCategory(cat.key);
-                    setShowAllItems(false);
-                  }}
-                  className={`px-4.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border transition-all duration-300 cursor-pointer ${
-                    activeCategory === cat.key
-                      ? 'bg-[#E85D04] border-transparent text-white shadow-[0_4px_20px_rgba(232,93,4,0.25)] scale-105'
-                      : 'border-white/5 text-[#BDBDBD] bg-white/5 hover:border-white/10 hover:text-white hover:scale-102'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
+              {categories.map((cat) => {
+                const isActive = activeCategory === cat.key;
+                return (
+                  <button
+                    key={`top-${cat.key}`}
+                    onClick={() => {
+                      setActiveCategory(cat.key);
+                      setShowAllItems(false);
+                    }}
+                    className={`relative px-4.5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border transition-all duration-300 cursor-pointer overflow-hidden hover:scale-105 active:scale-95 ${
+                      isActive
+                        ? 'border-transparent text-white'
+                        : 'border-white/5 text-[#BDBDBD] bg-white/5 hover:border-white/10 hover:text-white'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeCategoryTop"
+                        className="absolute inset-0 bg-[#E85D04] -z-10 shadow-[0_4px_20px_rgba(232,93,4,0.3)]"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      />
+                    )}
+                    <span className="relative z-10">{cat.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -586,8 +676,14 @@ export default function App() {
               return (
                 <motion.div 
                   key={item.id}
-                  whileHover={{ y: -6 }}
-                  className="rounded-[1.25rem] overflow-hidden glass-card glass-card-hover p-3 md:p-4 transition-all duration-300 flex flex-col relative group h-full justify-between"
+                  whileHover={{ 
+                    y: -8,
+                    scale: 1.03,
+                    boxShadow: "0 20px 40px rgba(0,0,0,0.7), 0 0 25px rgba(232,93,4,0.18)",
+                    borderColor: "rgba(232,93,4,0.3)"
+                  }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="rounded-[1.25rem] overflow-hidden glass-card p-3 md:p-4 flex flex-col relative group h-full justify-between transition-colors duration-300"
                 >
                   {/* Favourite Icon - Absolute Top Right over card */}
                   <button 
@@ -600,12 +696,10 @@ export default function App() {
 
                   {/* Image Container with Zoom effect (1:1 aspect square) */}
                   <div className="aspect-square rounded-xl overflow-hidden mb-3 relative bg-white/[0.02]">
-                    <img 
+                    <ImageWithLoader 
                       src={item.imagePlaceholder} 
                       alt={item.name} 
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
                     />
                   </div>
 
@@ -724,12 +818,84 @@ export default function App() {
             </div>
           </div>
 
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Rate Us on Google Section */}
+      <section className="py-16 px-4 md:px-8 bg-[#0B0B0B] relative overflow-hidden border-t border-white/5">
+        {/* Soft floating glow spot */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-[#E85D04]/5 blur-[100px] rounded-full pointer-events-none" />
+        
+        <div className="max-w-3xl mx-auto relative z-10 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 35 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="rounded-[2rem] bg-white/[0.02] border border-white/5 p-8 md:p-12 shadow-[0_15px_35px_rgba(0,0,0,0.5)] relative overflow-hidden group"
+          >
+            {/* Subtle premium card hover glow */}
+            <div className="absolute inset-0 bg-[#E85D04]/[0.01] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+            {/* ⭐⭐⭐⭐⭐ Five Gold Stars */}
+            <div className="flex justify-center gap-1.5 mb-5">
+              {[...Array(5)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1, type: "spring", stiffness: 200 }}
+                >
+                  <Star className="w-6 h-6 text-amber-400 fill-amber-400" />
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Heading */}
+            <h3 className="font-serif text-2xl md:text-3xl font-extrabold text-white mb-3 tracking-wide">
+              Love Our Coffee?
+            </h3>
+
+            {/* Subheading */}
+            <p className="text-sm text-[#BDBDBD] font-light max-w-lg mx-auto mb-8 leading-relaxed">
+              Your feedback means a lot to us. Please take a moment to rate and review us on Google.
+            </p>
+
+            {/* Button */}
+            <motion.a
+              href="https://www.google.com/search?sca_esv=fb771978cd7fbbec&sxsrf=APpeQntYO87cMrU_vcEQ9SOsybqEbMBoSw:1783422931391&si=APenkKm7iecQ4G6P-TsbSMFKIQtv3EFIqRAFw-i8uEbk55Z-_y7GZ7WraxvqqmwYtTd-8KsB29nn9HUbpqYMQzQ0HpZi6EAhpoVUnvE_UWsaKx6KFNxHo6SQ6SMfGaR8GnRTde8zDhwUlLTDQv3uaKNiZqZp86AvN5h-oXBI4BV3iR4y-CoNFfU%3D&q=Filter+Coffee+House+-+Kumaraswamy+Layout+Reviews&sa=X&ved=2ahUKEwjV5LySuMCVAxWKbmwGHZV6GWYQ0bkNegQIMhAF&biw=1360&bih=599&dpr=1"
+              target="_blank"
+              rel="noopener noreferrer"
+              whileHover={{ 
+                scale: 1.05,
+                boxShadow: "0 10px 25px rgba(232,93,4,0.3)"
+              }}
+              whileTap={{ scale: 0.95 }}
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#E85D04] hover:bg-[#ff6d0a] text-white text-xs md:text-sm font-bold uppercase tracking-widest transition-colors duration-300 shadow-lg shadow-[#E85D04]/10 cursor-pointer"
+            >
+              <span>⭐ Rate Us on Google</span>
+            </motion.a>
+
+            {/* Small support line */}
+            <p className="text-xs text-[#BDBDBD]/50 mt-6 font-light uppercase tracking-wider">
+              Thank you for supporting Filter Coffee House ❤️
+            </p>
+          </motion.div>
         </div>
       </section>
 
       {/* 7. REVOLUTIONARY SPLIT FOOTER & CONTACT (Exactly like layout image) */}
       <footer id="contact" className="py-20 px-4 md:px-8 bg-[#0D0D0D] border-t border-white/5 relative">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16">
+        <div className="max-w-7xl mx-auto relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 35 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-16"
+          >
           
           {/* Left Side: Coffee Shop Details */}
           <div className="lg:col-span-6 flex flex-col justify-between">
@@ -851,6 +1017,7 @@ export default function App() {
             </div>
           </div>
 
+          </motion.div>
         </div>
       </footer>
 
@@ -891,19 +1058,29 @@ export default function App() {
                 
                 {/* Horizontal Scrolling category selectors */}
                 <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat.key}
-                      onClick={() => setActiveCategory(cat.key)}
-                      className={`px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border whitespace-nowrap transition-all ${
-                        activeCategory === cat.key
-                          ? 'bg-[#E85D04] border-transparent text-white'
-                          : 'border-white/10 text-[#BDBDBD] bg-white/5 hover:border-white/20'
-                      }`}
-                    >
-                      {cat.label}
-                    </button>
-                  ))}
+                  {categories.map((cat) => {
+                    const isActive = activeCategory === cat.key;
+                    return (
+                      <button
+                        key={cat.key}
+                        onClick={() => setActiveCategory(cat.key)}
+                        className={`relative px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest border whitespace-nowrap transition-all hover:scale-105 active:scale-95 ${
+                          isActive
+                            ? 'border-transparent text-white'
+                            : 'border-white/10 text-[#BDBDBD] bg-white/5 hover:border-white/20'
+                        }`}
+                      >
+                        {isActive && (
+                          <motion.div
+                            layoutId="activeCategoryModal"
+                            className="absolute inset-0 bg-[#E85D04] -z-10"
+                            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                          />
+                        )}
+                        <span className="relative z-10">{cat.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -926,12 +1103,11 @@ export default function App() {
                         </button>
 
                         <div>
-                          <div className="aspect-[4/3] rounded-xl overflow-hidden mb-4 relative">
-                            <img 
+                          <div className="aspect-[4/3] rounded-xl overflow-hidden mb-4 relative bg-white/[0.02]">
+                            <ImageWithLoader 
                               src={item.imagePlaceholder} 
                               alt={item.name} 
                               className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                              referrerPolicy="no-referrer"
                             />
                           </div>
                           <div className="flex items-center justify-between mb-1">
@@ -997,6 +1173,8 @@ export default function App() {
           </div>
         )}
       </AnimatePresence>
+
+      </motion.div>
 
     </div>
   );
