@@ -659,27 +659,12 @@ export default function App() {
                         <div className="h-[22px] mb-2.5" />
                       )}
 
-                      {/* Bottom Price and Add Button Row */}
-                      <div className="flex items-center justify-between pt-2 border-t border-white/5">
-                        <div className="flex flex-col">
-                          <span className="text-[7px] uppercase font-mono tracking-wider text-[#BDBDBD]/40">Price</span>
-                          <span className="font-mono text-xs md:text-sm font-bold text-white">
-                            ₹{item.prices ? item.prices[selectedSizes[item.id] || 'Regular'] : item.price}
-                          </span>
-                        </div>
-
-                        {/* Order/Add Button */}
-                        <button
-                          onClick={() => {
-                            const selectedSize = item.prices ? (selectedSizes[item.id] || 'Regular') : null;
-                            const msg = `Hi! I would like to order: *${item.name}*${selectedSize ? ` (${selectedSize} Size)` : ''} from Filter Coffee House.`;
-                            window.open(`https://wa.me/${CAFE_CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
-                            showToast(`Ordering ${item.name} via WhatsApp! ☕`);
-                          }}
-                          className="px-2.5 py-1 md:px-3 md:py-1.5 rounded-lg bg-[#E85D04] hover:bg-[#ff6d0a] text-white text-[9px] font-mono font-bold uppercase tracking-wider transition-all duration-200 flex items-center gap-1 active:scale-95 shadow-md shadow-[#E85D04]/20"
-                        >
-                          Add +
-                        </button>
+                      {/* Bottom Price Row - Clean & Centered */}
+                      <div className="flex flex-col items-center justify-center pt-2 border-t border-white/5 text-center w-full">
+                        <span className="text-[8px] uppercase font-mono tracking-widest text-[#BDBDBD]/40 mb-0.5">PRICE</span>
+                        <span className="font-mono text-xs md:text-sm font-bold text-white">
+                          ₹{item.prices ? item.prices[selectedSizes[item.id] || 'Regular'] : item.price}
+                        </span>
                       </div>
                     </div>
                   </div>
