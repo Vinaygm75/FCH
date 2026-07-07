@@ -349,7 +349,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* 3. TRANSPARENT NAVBAR */}
+      {/* 3. TRANSPARENT GLASSMORPHISM NAVBAR */}
       <nav className={`fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-7xl z-40 rounded-full transition-all duration-300 ease-out px-6 ${
         isScrolled 
           ? 'glass-nav-scrolled py-2.5' 
